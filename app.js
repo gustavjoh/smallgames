@@ -4,6 +4,7 @@ import { countGame } from "./games/rakna/game.js";
 import { diceGame } from "./games/tarning/game.js";
 import { pomperipossaGame } from "./games/pomperipossa/game.js";
 import { shadowGame } from "./games/skuggor/game.js";
+import { beadGame } from "./games/parlplatta/game.js";
 import { installBanner } from "./install.js";
 
 const app = document.querySelector("#app");
@@ -17,13 +18,15 @@ function hub() {
     <article class="game-tile count-tile"><i>🔢</i><div><h2>Räkna</h2><p>Räkna emojier och välj rätt siffra.</p></div><button data-game="count"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article>
     <article class="game-tile dice-tile"><i>🎲</i><div><h2>Tärning</h2><p>Kasta 1–5 tärningar och sortera dem i ordning.</p></div><button data-game="dice"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article>
     <article class="game-tile pomp-tile"><i>🪄</i><div><h2>Pomperipossa</h2><p>Se emojierna försvinna – gissa vilken som saknas.</p></div><button data-game="pomp"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article>
-    <article class="game-tile shadow-tile"><i>🌑</i><div><h2>Skuggor</h2><p>Titta på skuggan och hitta vem den tillhör.</p></div><button data-game="shadow"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article></div></section>`;
+    <article class="game-tile shadow-tile"><i>🌑</i><div><h2>Skuggor</h2><p>Titta på skuggan och hitta vem den tillhör.</p></div><button data-game="shadow"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article>
+    <article class="game-tile bead-tile"><i>🟠</i><div><h2>Pärlplatta</h2><p>Dra pärlor från högarna och pärla en emoji.</p></div><button data-game="beads"><span class="material-symbols-outlined">play_arrow</span>Spela</button></article></div></section>`;
   installBanner(app.querySelector(".shell"));
   app.querySelector("[data-game='memory']").addEventListener("click", () => memoryGame(app, hub));
   app.querySelector("[data-game='spelling']").addEventListener("click", () => spellingGame(app, hub));
   app.querySelector("[data-game='count']").addEventListener("click", () => countGame(app, hub));
   app.querySelector("[data-game='dice']").addEventListener("click", () => diceGame(app, hub));
   app.querySelector("[data-game='shadow']").addEventListener("click", () => shadowGame(app, hub));
+  app.querySelector("[data-game='beads']").addEventListener("click", () => beadGame(app, hub));
   app.querySelector("[data-game='pomp']").addEventListener("click", () => pomperipossaGame(app, hub));
 }
 
