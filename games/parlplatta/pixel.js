@@ -142,16 +142,50 @@ export function emojiPattern(emoji, shape, n, maxColors = 9) {
 }
 
 // Rita ett mönster (eller en platta) som små pärlor på en canvas.
-export function drawBeads(canvas, cells, mask, n, { cell = 8, holes = true, background = "#eef2fa" } = {}) {
+export function drawBeads(canvas, cells, mask, n, { cell = 8, holes = true, background = "#eef2fa", under = null, radius = .47, melted = false } = {}) {
   canvas.width = canvas.height = n * cell;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  mask.forEach((m, i) => { if (m) { ctx.fillStyle = background; ctx.fillRect((i % n) * cell, Math.floor(i / n) * cell, cell, cell); } });
+  if (under) {
+    ctx.globalAlpha = .28;
+    under.forEach((c, i) => { if (c && !cells[i]) { ctx.fillStyle = COLOR[c].hex; ctx.beginPath(); ctx.arc((i % n) * cell + cell / 2, Math.floor(i / n) * cell + cell / 2, cell * .3, 0, Math.PI * 2); ctx.fill(); } });
+    ctx.globalAlpha = 1;
+  }
+  if (melted) { drawMelted(ctx, cells, n, cell); return; }
   cells.forEach((c, i) => {
     const x = (i % n) * cell, y = Math.floor(i / n) * cell;
-    if (mask[i]) { ctx.fillStyle = background; ctx.fillRect(x, y, cell, cell); }
     if (!c) return;
     ctx.fillStyle = COLOR[c].hex;
-    ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * .47, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * radius, 0, Math.PI * 2); ctx.fill();
     if (holes) { ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * .14, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = "source-over"; }
   });
+}
+
+
+// Strukna pärlor: varje pärla plattas ut och flyter ihop med grannarna,
+// hålen krymper till små prickar.
+function drawMelted(ctx, cells, n, cell) {
+  const at = (x, y) => (x >= 0 && y >= 0 && x < n && y < n ? cells[y * n + x] : null);
+  const h = cell / 2, w = cell * .42;
+  // Varje pärla ritas bara inom sin egen ruta: en rund kärna, och mot varje
+  // granne flyter den ut till kanten. Där båda grannarna i ett hörn finns blir
+  // hörnet helt fyllt, så pärlorna smälter ihop.
+  cells.forEach((c, i) => {
+    if (!c) return;
+    const x = i % n, y = Math.floor(i / n), cx = x * cell + h, cy = y * cell + h;
+    ctx.fillStyle = COLOR[c].hex;
+    ctx.beginPath(); ctx.arc(cx, cy, h, 0, Math.PI * 2); ctx.fill();
+    for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+      const side = at(x + dx, y), updown = at(x, y + dy), qx = dx > 0 ? cx : cx - h, qy = dy > 0 ? cy : cy - h;
+      if (side && updown) { ctx.fillRect(qx, qy, h, h); continue; }
+      if (side) ctx.fillRect(qx, dy > 0 ? cy : cy - w, h, w);
+      if (updown) ctx.fillRect(dx > 0 ? cx : cx - w, qy, w, h);
+    }
+  });
+  ctx.globalCompositeOperation = "destination-out";
+  cells.forEach((c, i) => { if (c) { ctx.beginPath(); ctx.arc((i % n) * cell + h, Math.floor(i / n) * cell + h, cell * .07, 0, Math.PI * 2); ctx.fill(); } });
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "#ffffff1f";
+  cells.forEach((c, i) => { if (c) { ctx.beginPath(); ctx.arc((i % n) * cell + h * .8, Math.floor(i / n) * cell + h * .8, cell * .2, 0, Math.PI * 2); ctx.fill(); } });
 }

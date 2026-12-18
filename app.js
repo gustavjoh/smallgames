@@ -9,6 +9,18 @@ import { installBanner } from "./install.js";
 
 const app = document.querySelector("#app");
 
+// iPad/iPhone zoomar in vid dubbeltryck. Stoppa det andra trycket i ett snabbt
+// dubbeltryck, men låt knappar ändå få sitt klick så att snabba tryck fungerar.
+let lastTap = 0;
+document.addEventListener("touchend", (e) => {
+  const now = Date.now(), quick = now - lastTap < 350;
+  lastTap = now;
+  if (!quick || e.touches.length || e.changedTouches.length !== 1) return;
+  if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+  e.preventDefault();
+  e.target.closest("button, a, label, summary, [role='button']")?.click();
+}, { passive: false });
+
 function hub() {
   app.innerHTML = `
     <section class="shell"><header><span class="logo material-symbols-outlined">sports_esports</span><div><p>VÄLJ ETT SPEL</p><h1>Smallgames</h1></div></header>

@@ -15,7 +15,7 @@ eller byggmiljö krävs för att spela.
 - Tärning – kasta 1–5 tärningar och sortera dem i ordning.
 - Pomperipossa – kom ihåg emojierna och gissa vilken som trollats bort.
 - Skuggor – se en skugga och välj vilken emoji den tillhör.
-- Pärlplatta – dra pärlor från färghögar till en platta (fyrkant, rund, hjärta, stjärna, sexkant) och pärla en emoji som gjorts om till pixlar, eller pärla fritt.
+- Pärlplatta – dra pärlor från färghögar till en platta (fyrkant, rund, hjärta, stjärna, sexkant) och pärla en emoji som gjorts om till pixlar, eller pärla fritt. Plattor kan sparas under Mina plattor, med eller utan strykning så att pärlorna smälter ihop.
 
 - `index.html` – spelhyllan
 - `app.js` – navigation mellan spelen
