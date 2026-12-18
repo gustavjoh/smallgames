@@ -66,7 +66,7 @@ export function beadGame(app, hub) {
     const need = free ? {} : pattern.reduce((acc, c) => (c && (acc[c] = (acc[c] || 0) + 1), acc), {});
     const colors = free ? PALETTE.map((c) => c.id) : Object.keys(need).sort((a, b) => need[b] - need[a]);
     const total = free ? 0 : pattern.filter(Boolean).length;
-    let selected = colors[0], tool = "bead", hints = !free && n <= 16, done = false;
+    let dragging = null, erasing = false, hints = !free && n <= 16, done = false;
 
     const pile = (id) => {
       const dots = Array.from({ length: 11 }, (_, k) => { const row = k < 5 ? 0 : k < 9 ? 1 : 2, col = k < 5 ? k : k < 9 ? k - 5 : k - 9, w = [5, 4, 2][row]; return `<i style="left:${(col - (w - 1) / 2) * 15 + 50}%;bottom:${row * 11 + 6}px;--r:${(k * 47) % 40 - 20}deg"></i>`; }).join("");
@@ -80,12 +80,12 @@ export function beadGame(app, hub) {
       </div>
       <aside class="bead-side">
         ${free ? "" : `<div class="bead-help"><canvas aria-label="Hjälpbild"></canvas><div><p>HJÄLPBILD</p><button type="button" class="bead-toggle" data-hints><span class="material-symbols-outlined">visibility</span><span data-hint-label></span></button></div></div>`}
-        <div class="bead-tools"><button type="button" data-tool="bead"><span class="material-symbols-outlined">radio_button_checked</span>Pärla</button><button type="button" data-tool="erase"><span class="material-symbols-outlined">ink_eraser</span>Plocka bort</button><button type="button" data-clear aria-label="Töm plattan"><span class="material-symbols-outlined">delete_sweep</span></button></div>
+        <div class="bead-tools"><button type="button" data-erase aria-pressed="false"><span class="material-symbols-outlined">ink_eraser</span>Plocka bort</button><button type="button" data-clear aria-label="Töm plattan"><span class="material-symbols-outlined">delete_sweep</span></button></div>
         <div class="bead-piles ${free ? "many" : ""}">${colors.map(pile).join("")}</div>
         ${free ? `<button class="primary bead-finish" data-finish><span class="material-symbols-outlined">iron</span> Stryk plattan</button>` : ""}
       </aside>
     </div>
-    <p class="bead-tip">Dra en pärla från en hög till plattan – eller tryck på en färg och sedan på pinnarna. Dra med fingret för att pärla många i rad.</p></section>`;
+    <p class="bead-tip">Dra en pärla i taget från en hög och släpp den på en pinne. Vill du ta bort en pärla – tryck på <b>Plocka bort</b> och sedan på pärlan.</p></section>`;
 
     const plate = app.querySelector(".bead-plate"), cells = [...plate.querySelectorAll("[data-i]")];
     if (!free) drawBeads(app.querySelector(".bead-help canvas"), pattern, mask, n, { cell: Math.max(6, Math.round(120 / n)) });
@@ -98,8 +98,10 @@ export function beadGame(app, hub) {
       else if (hints && want) { el.classList.add("ghost"); el.style.setProperty("--g", COLOR[want].hex); }
     };
     const update = () => {
-      app.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("selected", b.dataset.tool === tool));
-      app.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("selected", tool === "bead" && b.dataset.color === selected));
+      const eraseBtn = app.querySelector("[data-erase]");
+      eraseBtn.classList.toggle("selected", erasing); eraseBtn.setAttribute("aria-pressed", erasing);
+      plate.classList.toggle("erasing", erasing);
+      app.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("selected", b.dataset.color === dragging));
       if (free) { app.querySelector("[data-finish]").disabled = !board.some(Boolean); return; }
       let right = 0;
       const placed = {};
@@ -118,13 +120,17 @@ export function beadGame(app, hub) {
     };
     const cellAt = (x, y) => { const el = document.elementFromPoint(x, y)?.closest?.("[data-i]"); return el && plate.contains(el) ? +el.dataset.i : -1; };
 
-    // Rita med fingret/musen direkt på plattan.
-    let drawing = false, last = -1;
-    const stroke = (e) => { const i = cellAt(e.clientX, e.clientY); if (i < 0 || i === last) return; last = i; place(i, tool === "erase" ? null : selected); };
-    plate.addEventListener("pointerdown", (e) => { if (done) return; e.preventDefault(); drawing = true; last = -1; plate.setPointerCapture(e.pointerId); stroke(e); });
-    plate.addEventListener("pointermove", (e) => { if (drawing) stroke(e); });
-    const stop = () => { drawing = false; };
-    plate.addEventListener("pointerup", stop); plate.addEventListener("pointercancel", stop);
+    // Plattan pärlas bara genom att dra från högarna. Ett tryck på plattan
+    // tar bort en pärla i läget "Plocka bort", annars visas en påminnelse.
+    const piles = app.querySelector(".bead-piles");
+    const nudge = () => { piles.classList.remove("nudge"); void piles.offsetWidth; piles.classList.add("nudge"); };
+    plate.addEventListener("pointerdown", (e) => {
+      if (done) return;
+      e.preventDefault();
+      const i = cellAt(e.clientX, e.clientY);
+      if (i < 0 || !mask[i]) return;
+      if (erasing) { if (board[i]) place(i, null); } else nudge();
+    });
 
     // Dra en pärla från en hög.
     app.querySelectorAll("[data-color]").forEach((btn) => {
@@ -132,20 +138,20 @@ export function beadGame(app, hub) {
         if (done) return;
         e.preventDefault();
         const id = btn.dataset.color, ghost = document.createElement("span");
-        selected = id; tool = "bead"; update();
+        dragging = id; erasing = false; update();
         ghost.className = "bead-drag"; ghost.style.setProperty("--c", COLOR[id].hex);
         const move = (ev) => { ghost.style.transform = `translate(${ev.clientX}px,${ev.clientY}px)`; plate.querySelector(".drop")?.classList.remove("drop"); const i = cellAt(ev.clientX, ev.clientY); if (i >= 0 && mask[i]) cells[i].classList.add("drop"); };
         move(e); document.body.append(ghost);
         const end = (ev) => {
           removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
-          ghost.remove(); plate.querySelector(".drop")?.classList.remove("drop");
+          ghost.remove(); plate.querySelector(".drop")?.classList.remove("drop"); dragging = null; update();
           if (ev.type === "pointerup") { const i = cellAt(ev.clientX, ev.clientY); if (i >= 0) place(i, id); }
         };
         addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
       });
       btn.onclick = (e) => e.preventDefault();
     });
-    app.querySelectorAll("[data-tool]").forEach((b) => b.onclick = () => { tool = b.dataset.tool; update(); });
+    app.querySelector("[data-erase]").onclick = () => { erasing = !erasing; update(); };
     app.querySelector("[data-clear]").onclick = () => { if (done || !board.some(Boolean)) return; if (!confirm("Ta bort alla pärlor från plattan?")) return; board.fill(null); cells.forEach((_, i) => paint(i)); update(); };
     const hintBtn = app.querySelector("[data-hints]");
     if (hintBtn) hintBtn.onclick = () => { hints = !hints; cells.forEach((_, i) => paint(i)); update(); };
@@ -155,7 +161,7 @@ export function beadGame(app, hub) {
 
     // Stryk plattan och fira.
     const finish = () => {
-      if (done) return; done = true;
+      if (done) return; done = true; erasing = false; update();
       cells.forEach((el) => el.classList.remove("ghost", "wrong"));
       plate.classList.add("ironing");
       later(() => plate.classList.add("ironed"), 900);
