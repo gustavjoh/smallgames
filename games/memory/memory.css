@@ -1,0 +1,17 @@
+.memory-play .game-info{margin-bottom:12px}
+.turn-banner{display:flex;align-items:center;gap:14px;margin:0 auto 16px;padding:10px 18px 10px 12px;width:fit-content;max-width:100%;border:3px solid var(--turn);border-radius:22px;background:color-mix(in srgb,var(--turn) 13%,#fff);box-shadow:0 10px 22px color-mix(in srgb,var(--turn) 25%,transparent)}
+.turn-banner>i{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#fff;font-size:38px;font-style:normal;line-height:1;box-shadow:inset 0 0 0 3px var(--turn)}
+.turn-banner span{display:grid;color:var(--turn);font-family:Nunito,sans-serif;font-size:clamp(22px,4.5vw,30px);font-weight:900;line-height:1.05;filter:brightness(.82)}
+.turn-banner small{font-family:"DM Sans",sans-serif;font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.8}
+.turn-banner.pop{animation:turn-pop .55s cubic-bezier(.3,1.6,.5,1) both}.turn-banner.pop>i{animation:turn-wave .8s ease .1s both}
+@keyframes turn-pop{0%{transform:scale(.82);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes turn-wave{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.memory-play .board{padding:clamp(6px,1.4vw,12px);border-radius:24px;box-shadow:0 0 0 3px var(--turn);transition:box-shadow .3s}
+.score .avatar,.rating .avatar{margin-right:6px;font-size:18px;font-style:normal;vertical-align:-2px}
+.score{transition:opacity .25s,transform .25s,background .25s}.score.active{background:color-mix(in srgb,var(--color) 12%,#fff);transform:translateY(-2px)}.score.active span{color:var(--color);filter:brightness(.8)}.score.waiting{opacity:.55}
+.memory .front i.found-by{position:absolute;right:6%;bottom:6%;font-size:clamp(12px,2.2vw,19px);font-style:normal;line-height:1}
+.matched .front[style]{background:color-mix(in srgb,var(--by) 18%,#fff);border-color:var(--by)}
+.memory-result .winner-avatar{display:inline-grid;place-items:center;width:84px;height:84px;margin-bottom:12px;border-radius:26px;background:color-mix(in srgb,var(--color) 15%,#fff);box-shadow:inset 0 0 0 3px var(--color);font-size:54px;font-variation-settings:normal;animation:turn-wave 1s ease .2s 2 both}
+@media(max-width:580px){.turn-banner{gap:10px;padding:7px 14px 7px 8px;margin-bottom:12px}.turn-banner>i{width:46px;height:46px;font-size:30px;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.turn-banner.pop,.turn-banner.pop>i,.memory-result .winner-avatar{animation:none}}
+.choices.turn-rule{grid-template-columns:repeat(2,1fr)}.turn-rule button{padding:10px 12px}.turn-rule small{line-height:1.3}
