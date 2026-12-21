@@ -72,7 +72,7 @@ export function beadGame(app, hub) {
     const colors = free ? PALETTE.map((c) => c.id) : Object.keys(need).sort((a, b) => need[b] - need[a]);
     const total = free ? 0 : pattern.filter(Boolean).length;
     let recordId = saved ? saved.id : null, dirty = false, celebrated = false;
-    let dragging = null, erasing = false, hints = !free && n <= 16, done = false;
+    let selected = null, erasing = false, hints = !free && n <= 16, done = false;
 
     const store = (ironed) => {
       recordId = recordId || newId();
@@ -98,7 +98,7 @@ export function beadGame(app, hub) {
         <button class="primary bead-finish" data-finish><span class="material-symbols-outlined">save</span> Spara plattan</button>
       </aside>
     </div>
-    <p class="bead-tip">Dra en pärla i taget från en hög och släpp den på en pinne. Vill du ta bort en pärla – tryck på <b>Plocka bort</b> och sedan på pärlan. När du sparar kan du välja att stryka plattan så att pärlorna smälter ihop.</p></section>`;
+    <p class="bead-tip">Tryck på en hög för att välja färg och tryck sedan på pinnarna där pärlorna ska sitta. Du kan också dra en pärla från högen. Vill du ta bort en pärla – tryck på <b>Plocka bort</b> och sedan på pärlan. När du sparar kan du välja att stryka plattan så att pärlorna smälter ihop.</p></section>`;
 
     const plate = app.querySelector(".bead-plate"), cells = [...plate.querySelectorAll("[data-i]")];
     if (!free) drawBeads(app.querySelector(".bead-help canvas"), pattern, mask, n, { cell: Math.max(6, Math.round(120 / n)) });
@@ -114,7 +114,7 @@ export function beadGame(app, hub) {
       const eraseBtn = app.querySelector("[data-erase]");
       eraseBtn.classList.toggle("selected", erasing); eraseBtn.setAttribute("aria-pressed", erasing);
       plate.classList.toggle("erasing", erasing);
-      app.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("selected", b.dataset.color === dragging));
+      app.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("selected", !erasing && b.dataset.color === selected));
       app.querySelector("[data-finish]").disabled = done || !board.some(Boolean);
       if (free) return;
       let right = 0;
@@ -136,8 +136,8 @@ export function beadGame(app, hub) {
     };
     const cellAt = (x, y) => { const el = document.elementFromPoint(x, y)?.closest?.("[data-i]"); return el && plate.contains(el) ? +el.dataset.i : -1; };
 
-    // Plattan pärlas bara genom att dra från högarna. Ett tryck på plattan
-    // tar bort en pärla i läget "Plocka bort", annars visas en påminnelse.
+    // Ett tryck på plattan sätter en pärla i vald färg (eller tar bort en i
+    // läget "Plocka bort"). Är ingen färg vald hoppar högarna till som påminnelse.
     const piles = app.querySelector(".bead-piles");
     const nudge = () => { piles.classList.remove("nudge"); void piles.offsetWidth; piles.classList.add("nudge"); };
     plate.addEventListener("pointerdown", (e) => {
@@ -145,7 +145,7 @@ export function beadGame(app, hub) {
       e.preventDefault();
       const i = cellAt(e.clientX, e.clientY);
       if (i < 0 || !mask[i]) return;
-      if (erasing) { if (board[i]) place(i, null); } else nudge();
+      if (erasing) { if (board[i]) place(i, null); } else if (selected) place(i, selected); else nudge();
     });
 
     // Dra en pärla från en hög.
@@ -154,13 +154,13 @@ export function beadGame(app, hub) {
         if (done) return;
         e.preventDefault();
         const id = btn.dataset.color, ghost = document.createElement("span");
-        dragging = id; erasing = false; update();
+        selected = id; erasing = false; update();
         ghost.className = "bead-drag"; ghost.style.setProperty("--c", COLOR[id].hex);
         const move = (ev) => { ghost.style.transform = `translate(${ev.clientX}px,${ev.clientY}px)`; plate.querySelector(".drop")?.classList.remove("drop"); const i = cellAt(ev.clientX, ev.clientY); if (i >= 0 && mask[i]) cells[i].classList.add("drop"); };
         move(e); document.body.append(ghost);
         const end = (ev) => {
           removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
-          ghost.remove(); plate.querySelector(".drop")?.classList.remove("drop"); dragging = null; update();
+          ghost.remove(); plate.querySelector(".drop")?.classList.remove("drop"); update();
           if (ev.type === "pointerup") { const i = cellAt(ev.clientX, ev.clientY); if (i >= 0) place(i, id); }
         };
         addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
