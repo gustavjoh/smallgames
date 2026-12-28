@@ -1,0 +1,32 @@
+.rain-tile{border-left-color:#3f8fc4}.rain-tile i{background:#e2f2fc}.rain-tile button{background:#3f8fc4}
+.rain-game{max-width:730px;margin:22px auto 0;text-align:center}
+.rain-top{position:relative}
+.rain-emoji{font-size:clamp(64px,13vh,104px);line-height:1.1}
+.rain-slots{display:flex;justify-content:center;gap:clamp(5px,1.5vw,12px);margin:8px 0 16px}
+.rain-slots span{display:grid;place-items:center;flex:0 1 58px;min-width:0;height:60px;border-bottom:5px solid #c9cfe0;color:#324a83;font-family:Nunito,sans-serif;font-size:clamp(30px,7vw,44px);font-weight:900}
+.rain-slots .current{border-color:#f0aa52}
+.rain-slots .filled{border-color:#75ac82;color:#3e7f55}
+.rain-count{position:absolute;top:0;right:0;margin:0;padding:7px 12px;border-radius:99px;color:#93601b;background:#fff1c9;font-weight:800}
+.rain-sky{position:relative;height:clamp(290px,calc(100vh - 410px),480px);overflow:hidden;border-radius:26px;background:linear-gradient(#a9d8f5,#e4f4fd 75%)}
+.rain-clouds{position:absolute;z-index:2;inset:-14px 0 auto;display:flex;justify-content:space-around;pointer-events:none}
+.rain-clouds i{font-size:clamp(58px,13vw,92px);font-style:normal;line-height:1}
+.rain-ground{position:absolute;inset:auto 0 0;height:18px;background:#8cc97f}
+.rain-letter{position:absolute;top:0;left:0;z-index:1;width:var(--size);height:var(--size);padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;will-change:transform}
+.rain-letter span,.rain-flyer{display:grid;place-items:center;border-radius:17px;font-family:Nunito,sans-serif;font-size:clamp(28px,6vw,40px);font-weight:900}
+.rain-letter span{width:100%;height:100%;border:2px solid #cfd9f2;color:#405a9b;background:#fff;box-shadow:0 4px 8px #41608f2e}
+.rain-letter:focus-visible{outline:4px solid #e7b35e;border-radius:18px}
+.rain-letter.landed span{transform-origin:bottom;animation:rain-land .3s ease}
+.rain-letter.hint span{border-color:#e9b151;color:#b66f16;background:#fff5df;animation:rain-hint 1s ease-in-out infinite}
+.rain-letter.wrong span{border-color:#ce3153;color:#fff;background:#df244b;animation:rain-shake .5s ease both}
+.rain-flyer{position:fixed;z-index:5;color:#fff;background:#6aad78;pointer-events:none;animation:rain-fly .42s cubic-bezier(.2,.8,.35,1) forwards}
+.rain-help{margin:14px 0 0;color:#77809c;font-size:14px;font-weight:700}
+.rain-complete .rain-emoji{animation:rain-cheer .8s ease 2}
+.rain-complete .rain-slots .filled{animation:rain-hint .6s ease 2}
+.rain-complete .rain-letter{opacity:.35;transition:opacity .3s}
+@keyframes rain-land{40%{transform:scale(1.1,.82)}}
+@keyframes rain-hint{50%{transform:translateY(-4px) scale(1.05)}}
+@keyframes rain-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes rain-fly{to{transform:translate(var(--x),var(--y)) scale(.85)}}
+@keyframes rain-cheer{35%{transform:scale(1.2) rotate(7deg)}65%{transform:scale(.94) rotate(-5deg)}}
+@media(max-width:580px){.rain-game{margin-top:14px}.rain-slots span{height:52px}}
+@media(prefers-reduced-motion:reduce){.rain-game *{animation:none!important}}
