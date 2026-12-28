@@ -16,6 +16,7 @@ eller byggmiljö krävs för att spela.
 - Pomperipossa – kom ihåg emojierna och gissa vilken som trollats bort.
 - Skuggor – se en skugga och välj vilken emoji den tillhör.
 - Pärlplatta – dra pärlor från färghögar till en platta (fyrkant, rund, hjärta, stjärna, sexkant) och pärla en emoji som gjorts om till pixlar, eller pärla fritt. Plattor kan sparas under Mina plattor, med eller utan strykning så att pärlorna smälter ihop.
+- Bokstavsregn – bokstäver faller från himlen; tryck på dem i rätt ordning så att emojins ord bildas.
 
 - `index.html` – spelhyllan
 - `app.js` – navigation mellan spelen
